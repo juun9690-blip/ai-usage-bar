@@ -69,6 +69,39 @@ struct Payload: Codable {
     var error: FetchError?
     var rateWindowLabels: [String: String]?
 
+    func planLabel(for provider: Provider) -> String? {
+        guard error == nil, let raw = usage?.identity?.loginMethod else { return nil }
+        let name = raw.split(whereSeparator: \.isWhitespace).joined(separator: " ").lowercased()
+        switch provider {
+        case .codex:
+            switch name {
+            case "go": return "Go"
+            case "plus": return "Plus"
+            case "pro": return "Pro"
+            case "free_workspace": return "Free Workspace"
+            case "free", "team", "business", "enterprise", "education": return name.capitalized
+            case "edu": return "Edu"
+            default: return nil
+            }
+        case .claude:
+            let plan = name.hasPrefix("claude ") ? String(name.dropFirst("claude ".count)) : name
+            switch plan {
+            case "free", "pro", "max", "team", "enterprise", "ultra": return plan.capitalized
+            case "max 5x", "max 20x": return "Max " + plan.dropFirst(4)
+            case "team standard", "team premium": return plan.capitalized
+            default: return nil
+            }
+        case .antigravity:
+            switch name {
+            case "google ai plus", "plus": return "Plus"
+            case "google ai pro", "pro": return "Pro"
+            case "google ai ultra", "ultra": return "Ultra"
+            case "starter", "enterprise", "workspace": return name.capitalized
+            default: return nil
+            }
+        }
+    }
+
     static func decode(_ data: Data, for provider: Provider) throws -> Payload {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .custom { decoder in

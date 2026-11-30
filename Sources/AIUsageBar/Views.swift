@@ -186,6 +186,19 @@ struct ProviderCard: View {
     @ObservedObject var store: UsageStore
     @State private var hovering = false
     var state: ProviderState { store.states[provider] ?? ProviderState() }
+    var planLabel: String? { state.payload?.planLabel(for: provider) }
+    var logoWithPlan: some View {
+        VStack(spacing: 3) {
+            ProviderLogo(provider: provider)
+            Text(planLabel ?? (state.refreshing ? "…" : "미확인"))
+                .font(.system(size: 10, weight: .medium))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+        }
+        .frame(width: 60)
+        .help(planLabel.map { "\(provider.title) 요금제 · \($0)" } ?? "\(provider.title) 요금제 미확인")
+    }
     var lanes: [Lane] {
         let all = state.payload?.lanes(for: provider) ?? []
         if provider == .antigravity {
@@ -207,7 +220,7 @@ struct ProviderCard: View {
             if store.compact { compactContent } else {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 10) {
-                    ProviderLogo(provider: provider)
+                    logoWithPlan
                     VStack(alignment: .leading, spacing: 2) {
                         Text(provider.title).font(.system(size: 13, weight: .semibold))
                         Text(provider.subtitle).font(.system(size: 11)).foregroundStyle(.secondary)
@@ -256,6 +269,7 @@ struct ProviderCard: View {
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isButton)
         .accessibilityLabel("\(provider.applicationName) 앱으로 전환")
+        .accessibilityHint("요금제 \(planLabel ?? "미확인")")
         .accessibilityValue(lanes.map { "\($0.title), \($0.resetText()), \($0.percent.map { String(format: "%.0f퍼센트 사용", $0) } ?? "사용률 미제공")" }.joined(separator: ". "))
         if provider == .claude, state.error != nil || store.claudeLoginInProgress {
             Button { store.loginToClaude() } label: {
@@ -283,7 +297,7 @@ struct ProviderCard: View {
     }
     var compactContent: some View {
         HStack(spacing: 12) {
-            ProviderLogo(provider: provider).help(provider.title)
+            logoWithPlan
             if !provider.supportsUsageFetch {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(provider.title).font(.system(size: 12, weight: .medium))

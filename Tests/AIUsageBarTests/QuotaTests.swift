@@ -2,6 +2,30 @@ import XCTest
 @testable import AIUsageBar
 
 final class QuotaTests: XCTestCase {
+    func testPlanLabelsUseRecognizedIdentityValues() throws {
+        let data = Data("""
+        [
+            {"provider":"codex","usage":{"identity":{"loginMethod":"plus"}}},
+            {"provider":"claude","usage":{"identity":{"loginMethod":"Claude Max 20x"}}},
+            {"provider":"antigravity","usage":{"identity":{"loginMethod":"Google AI Ultra"}}}
+        ]
+        """.utf8)
+        XCTAssertEqual(try Payload.decode(data, for: .codex).planLabel(for: .codex), "Plus")
+        XCTAssertEqual(try Payload.decode(data, for: .claude).planLabel(for: .claude), "Max 20x")
+        XCTAssertEqual(try Payload.decode(data, for: .antigravity).planLabel(for: .antigravity), "Ultra")
+    }
+
+    func testAuthMethodAndQuotaWindowsCannotSupplyPlanLabels() throws {
+        let data = Data("""
+        [
+            {"provider":"claude","usage":{"identity":{"loginMethod":"OAuth"}}},
+            {"provider":"antigravity","usage":{"primary":{"usedPercent":10,"windowMinutes":300}}}
+        ]
+        """.utf8)
+        XCTAssertNil(try Payload.decode(data, for: .claude).planLabel(for: .claude))
+        XCTAssertNil(try Payload.decode(data, for: .antigravity).planLabel(for: .antigravity))
+    }
+
     func parse(_ json: String, _ provider: Provider = .codex) throws -> [Lane] {
         try Payload.decode(Data(json.utf8), for: provider).lanes(for: provider)
     }
