@@ -186,7 +186,7 @@ struct ProviderCard: View {
     @ObservedObject var store: UsageStore
     @State private var hovering = false
     var state: ProviderState { store.states[provider] ?? ProviderState() }
-    var planLabel: String? { state.payload?.planLabel(for: provider) }
+    var planLabel: String? { store.planLabel(for: provider) }
     var logoWithPlan: some View {
         VStack(spacing: 3) {
             ProviderLogo(provider: provider)
@@ -197,7 +197,7 @@ struct ProviderCard: View {
                 .minimumScaleFactor(0.8)
         }
         .frame(width: 60)
-        .help(planLabel.map { "\(provider.title) 요금제 · \($0)" } ?? "\(provider.title) 요금제 미확인")
+        .help(planLabel.map { "\(provider.title) 요금제 · \($0)" + (store.manualPlan(for: provider) == nil ? "" : " (직접 설정)") } ?? "\(provider.title) 요금제 미확인")
     }
     var lanes: [Lane] {
         let all = state.payload?.lanes(for: provider) ?? []
@@ -422,10 +422,24 @@ struct DetailView: View {
                         Text("계정").font(.system(size: 11)).foregroundStyle(.secondary)
                         Text(state.payload?.usage?.identity?.accountEmail ?? (provider == .claude && state.error != nil ? "계정 연결 확인 필요" : "현재 로그인된 계정"))
                             .font(.system(size: 12, weight: .medium)).textSelection(.enabled)
-                        if let plan = state.payload?.usage?.identity?.loginMethod {
-                            Text(plan).font(.system(size: 11)).foregroundStyle(.secondary)
+                        if provider.manualPlanOptions.isEmpty {
+                            if let plan = state.payload?.planLabel(for: provider) {
+                                Text(plan).font(.system(size: 11)).foregroundStyle(.secondary)
+                            }
                         } else {
-                            Text("이 연결에서는 계정 정보를 제공하지 않습니다.").font(.system(size: 11)).foregroundStyle(.secondary)
+                            Picker("표시할 요금제", selection: Binding(
+                                get: { store.manualPlan(for: provider) },
+                                set: { store.setManualPlan($0, for: provider) }
+                            )) {
+                                Text("자동 조회").tag(nil as String?)
+                                ForEach(provider.manualPlanOptions, id: \.self) { plan in
+                                    Text(plan).tag(plan as String?)
+                                }
+                            }
+                            .controlSize(.small)
+                            Text("자동 조회 결과 · \(state.payload?.planLabel(for: provider) ?? "미확인")")
+                                .font(.system(size: 11))
+                                .foregroundStyle(.secondary)
                         }
                     }
                     if provider == .claude {

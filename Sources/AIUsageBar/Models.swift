@@ -11,6 +11,13 @@ enum Provider: String, CaseIterable, Identifiable, Codable {
     var symbol: String { switch self { case .codex: "circle.hexagongrid.fill"; case .claude: "sun.max.fill"; case .antigravity: "sparkles" } }
     var applicationName: String { switch self { case .codex: "Codex"; case .claude: "Claude"; case .antigravity: "Gemini" } }
     var applicationBundleID: String { switch self { case .codex: "com.openai.codex"; case .claude: "com.anthropic.claudefordesktop"; case .antigravity: "com.google.GeminiMacOS" } }
+    var manualPlanOptions: [String] {
+        switch self {
+        case .codex: []
+        case .claude: ["Free", "Pro", "Max", "Max 5x", "Max 20x", "Ultra", "Team", "Enterprise"]
+        case .antigravity: ["Starter", "Plus", "Pro", "Ultra", "Enterprise", "Workspace"]
+        }
+    }
     var usageURL: URL {
         let value = switch self {
         case .codex: "https://chatgpt.com/codex/cloud/settings/analytics#usage"

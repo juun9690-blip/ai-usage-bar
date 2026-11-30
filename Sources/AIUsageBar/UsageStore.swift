@@ -72,9 +72,25 @@ enum UsageReader {
     @Published var states: [Provider: ProviderState] = Dictionary(uniqueKeysWithValues: Provider.allCases.map { ($0, ProviderState()) })
     @Published var selected: Provider?
     @Published private(set) var hiddenProviders: Set<Provider>
+    @Published private(set) var manualPlans: [String: String]
     private let defaults: UserDefaults
     var visibleProviders: [Provider] { Provider.allCases.filter { !hiddenProviders.contains($0) } }
     var activeUsageProviders: [Provider] { visibleProviders.filter(\.supportsUsageFetch) }
+
+    func manualPlan(for provider: Provider) -> String? {
+        guard let plan = manualPlans[provider.rawValue], provider.manualPlanOptions.contains(plan) else { return nil }
+        return plan
+    }
+
+    func planLabel(for provider: Provider) -> String? {
+        manualPlan(for: provider) ?? states[provider]?.payload?.planLabel(for: provider)
+    }
+
+    func setManualPlan(_ plan: String?, for provider: Provider) {
+        if let plan, !provider.manualPlanOptions.contains(plan) { return }
+        manualPlans[provider.rawValue] = plan
+        defaults.set(manualPlans, forKey: "manualProviderPlans")
+    }
 
     func setVisible(_ visible: Bool, for provider: Provider) {
         guard visible == hiddenProviders.contains(provider) else { return }
@@ -114,6 +130,7 @@ enum UsageReader {
     init(defaults: UserDefaults = .standard, startsMonitoring: Bool = true) {
         self.defaults = defaults
         hiddenProviders = Set((defaults.stringArray(forKey: "hiddenProviders") ?? []).compactMap(Provider.init(rawValue:)))
+        manualPlans = defaults.dictionary(forKey: "manualProviderPlans") as? [String: String] ?? [:]
         guard startsMonitoring else { return }
         timer = Timer.scheduledTimer(withTimeInterval: 300, repeats: true) { [weak self] _ in
             Task { @MainActor in if self?.automatic == true { self?.refresh() } }
