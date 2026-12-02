@@ -9,8 +9,8 @@ enum Provider: String, CaseIterable, Identifiable, Codable {
     var title: String { switch self { case .codex: "GPT"; case .claude: "Claude"; case .antigravity: "Antigravity" } }
     var subtitle: String { switch self { case .codex: "OpenAI · Work & Codex"; case .claude: "Anthropic"; case .antigravity: "Google · Gemini" } }
     var symbol: String { switch self { case .codex: "circle.hexagongrid.fill"; case .claude: "sun.max.fill"; case .antigravity: "sparkles" } }
-    var applicationName: String { switch self { case .codex: "Codex"; case .claude: "Claude"; case .antigravity: "Gemini" } }
-    var applicationBundleID: String { switch self { case .codex: "com.openai.codex"; case .claude: "com.anthropic.claudefordesktop"; case .antigravity: "com.google.GeminiMacOS" } }
+    var applicationName: String { switch self { case .codex: "Codex"; case .claude: "Claude"; case .antigravity: "Antigravity" } }
+    var applicationBundleID: String { switch self { case .codex: "com.openai.codex"; case .claude: "com.anthropic.claudefordesktop"; case .antigravity: "com.google.antigravity" } }
     var manualPlanOptions: [String] {
         switch self {
         case .codex: []

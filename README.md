@@ -35,7 +35,7 @@ Codex · Claude Code · Antigravity 사용 한도를 한눈에 확인하는 macO
 - 제공되는 5시간·주간 한도와 초기화까지 남은 시간 표시
 - 서비스별 표시/숨김, 재실행 후 설정 유지
 - 표시 중인 서비스 로고를 메뉴바에 겹쳐 표시
-- 카드를 누르면 로컬 앱으로 전환: GPT → Codex, Claude → Claude, Antigravity → Gemini
+- 카드를 누르면 로컬 앱으로 전환: GPT → Codex, Claude → Claude, Antigravity → Antigravity(하얀색 아이콘 앱)
 - ⓘ에서 계정·사용량 상세 확인, Claude 공식 로그인 바로가기
 - 5분 간격 자동 조회, 시작·잠자기 복귀 후 실패한 연결 재시도
 
@@ -55,12 +55,12 @@ Codex · Claude Code · Antigravity 사용 한도를 한눈에 확인하는 macO
 | --- | --- |
 | GPT | Codex CLI의 사용량 응답. Codex/Work 한도이며 일반 ChatGPT 대화 전체의 사용량이 아닙니다. Codex CLI에 로그인되어 있어야 합니다. |
 | Claude | Claude Code의 `/usage` 응답. Claude Code 설치·로그인이 필요합니다. ⓘ의 Claude 로그인 버튼은 공식 `claude auth login`을 터미널에서 실행합니다. |
-| Antigravity | 로그인된 로컬 앱·agy CLI·IDE가 제공하는 한도. Gemini 심벌은 로컬 Gemini 앱 바로가기를 나타내며, 별도 Gemini 웹·앱 사용량을 조회하는 기능은 아닙니다. |
+| Antigravity | 로그인된 로컬 앱·agy CLI·IDE가 제공하는 한도. Gemini 심벌로 표시하며, 카드를 누르면 하얀색 아이콘의 Antigravity 앱으로 전환합니다. 별도 Gemini 웹·앱 사용량을 조회하는 기능은 아닙니다. |
 
 공식 로그인: [Codex](https://developers.openai.com/codex/auth/) · [Claude Code](https://code.claude.com/docs/en/authentication) · [Antigravity](https://antigravity.google/docs/install)
 
 - 브라우저에만 로그인한 상태로는 연결이 되지 않을 수 있습니다.
-- 로컬 앱 바로가기는 해당 앱이 설치되어 있어야 동작합니다. Gemini 앱이 없다면 Antigravity 카드의 바로가기 실행은 실패할 수 있습니다.
+- 로컬 앱 바로가기는 해당 앱이 설치되어 있어야 동작합니다. Antigravity 카드는 하얀색 아이콘의 Antigravity 앱(`com.google.antigravity`)이 필요합니다.
 - 처음부터 모든 서비스를 연결할 필요는 없습니다. 사용하지 않는 서비스는 숨길 수 있습니다.
 - 서비스나 커넥터 변경에 따라 일부 조회가 실패할 수 있습니다. 현재 연결은 모든 계정·요금제에서 검증된 범용 API가 아닙니다.
 
