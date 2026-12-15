@@ -124,8 +124,34 @@ struct Payload: Codable {
         return row
     }
 
+    var offlineAntigravity: Bool {
+        provider == Provider.antigravity.rawValue && (
+            source == "offline" || usage?.identity?.loginMethod == "offline" ||
+            usage?.extraRateWindows?.contains { $0.id == "antigravity-offline-conversations" } == true
+        )
+    }
+
+    func nextAntigravityReset(after now: Date) -> Date? {
+        guard provider == Provider.antigravity.rawValue, !offlineAntigravity else { return nil }
+        return lanes(for: .antigravity).compactMap { $0.window.resetsAt }.filter { $0 > now }.min()
+    }
+
     func lanes(for provider: Provider) -> [Lane] {
-        guard provider.supportsUsageFetch else { return [] }
+        let lanes = rawLanes(for: provider)
+        guard provider == .antigravity else { return lanes }
+        // agy reports the Unix epoch when a group has no reset scheduled.
+        return lanes.map { lane in
+            var value = lane
+            if let reset = value.window.resetsAt, reset.timeIntervalSince1970 <= 0 {
+                value.window.resetsAt = nil
+                value.window.resetDescription = nil
+            }
+            return value
+        }
+    }
+
+    private func rawLanes(for provider: Provider) -> [Lane] {
+        guard provider.supportsUsageFetch, !offlineAntigravity else { return [] }
         guard let usage else { return [] }
         let extras = usage.extraRateWindows ?? []
         // Antigravity's primary/secondary are summary aliases, not session/weekly slots.

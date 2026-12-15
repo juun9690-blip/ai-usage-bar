@@ -49,6 +49,40 @@ final class QuotaTests: XCTestCase {
         XCTAssertEqual(lanes.count, 2)
         XCTAssertEqual(lanes[0].title, "Gemini 주간")
     }
+    func testOfflineHistoryIsNotQuota() throws {
+        let data = Data("""
+        [{"provider":"antigravity","usage":{"extraRateWindows":[
+            {"id":"antigravity-offline-conversations","title":"Offline","usageKnown":false,"window":{"usedPercent":0}}
+        ]}}]
+        """.utf8)
+        let response = try Payload.decode(data, for: .antigravity)
+        XCTAssertTrue(response.offlineAntigravity)
+        XCTAssertTrue(response.lanes(for: .antigravity).isEmpty)
+        XCTAssertTrue(Payload(provider: "antigravity", source: "offline").offlineAntigravity)
+    }
+
+    func testAntigravityEpochIsNotAnExpiredReset() throws {
+        let lanes = try parse("""
+        [{"provider":"antigravity","usage":{"extraRateWindows":[
+            {"id":"3p","title":"Claude/GPT weekly","window":{"usedPercent":0,"resetsAt":"1970-01-01T00:00:00Z"}}
+        ]}}]
+        """, .antigravity)
+        XCTAssertNil(lanes[0].window.resetsAt)
+        XCTAssertEqual(lanes[0].resetText(), "초기화 시간 미제공")
+        XCTAssertEqual(lanes[0].percent, 0)
+    }
+
+    func testAntigravitySchedulesOnlyNextFutureReset() {
+        let now = Date(timeIntervalSince1970: 1800000000)
+        let first = now.addingTimeInterval(60)
+        let second = now.addingTimeInterval(600)
+        let response = Payload(provider: "antigravity", usage: Usage(
+            primary: RateWindow(resetsAt: second), secondary: RateWindow(resetsAt: first)))
+        XCTAssertEqual(response.nextAntigravityReset(after: now), first)
+        XCTAssertEqual(response.nextAntigravityReset(after: first), second)
+        XCTAssertNil(response.nextAntigravityReset(after: second))
+    }
+
     func testMissingAndUnknownAreNotZero() throws {
         let lanes = try parse("""
         [{"provider":"antigravity","usage":{"extraRateWindows":[{"id":"unknown","title":"Gemini weekly","usageKnown":false,"window":{"usedPercent":100}},{"id":"missing","title":"Gemini 5-hour","window":{}}]}}]

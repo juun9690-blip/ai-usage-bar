@@ -270,7 +270,7 @@ struct ProviderCard: View {
         .accessibilityAddTraits(.isButton)
         .accessibilityLabel("\(provider.applicationName) 앱으로 전환")
         .accessibilityHint("요금제 \(planLabel ?? "미확인")")
-        .accessibilityValue(lanes.map { "\($0.title), \($0.resetText()), \($0.percent.map { String(format: "%.0f퍼센트 사용", $0) } ?? "사용률 미제공")" }.joined(separator: ". "))
+        .accessibilityValue(lanes.isEmpty ? (state.error ?? "사용량 확인 중") : lanes.map { "\($0.title), \($0.resetText()), \($0.percent.map { String(format: "%.0f퍼센트 사용", $0) } ?? "사용률 미제공")" }.joined(separator: ". "))
         if provider == .claude, state.error != nil || store.claudeLoginInProgress {
             Button { store.loginToClaude() } label: {
                 Image(systemName: store.claudeLoginInProgress ? "person.crop.circle.badge.clock" : "exclamationmark.circle.fill")
@@ -306,7 +306,7 @@ struct ProviderCard: View {
                 }
                 Spacer()
             } else if lanes.isEmpty {
-                Text(state.refreshing ? "사용량 확인 중…" : "사용량 확인 필요")
+                Text(state.refreshing ? "사용량 확인 중…" : (provider == .antigravity ? state.error : nil) ?? "사용량 확인 필요")
                     .font(.system(size: 11)).foregroundStyle(.secondary)
                 Spacer()
             } else {
@@ -420,7 +420,7 @@ struct DetailView: View {
                 VStack(alignment: .leading, spacing: 20) {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("계정").font(.system(size: 11)).foregroundStyle(.secondary)
-                        Text(state.payload?.usage?.identity?.accountEmail ?? (provider == .claude && state.error != nil ? "계정 연결 확인 필요" : "현재 로그인된 계정"))
+                        Text(state.payload?.usage?.identity?.accountEmail ?? (state.error != nil ? "계정 연결 확인 필요" : "현재 로그인된 계정"))
                             .font(.system(size: 12, weight: .medium)).textSelection(.enabled)
                         if provider.manualPlanOptions.isEmpty {
                             if let plan = state.payload?.planLabel(for: provider) {

@@ -121,6 +121,21 @@ enum UsageReader {
     var panelHeight: CGFloat { selected != nil ? (compact ? max(360, overviewHeight) : 600) : overviewHeight }
     var panelWidth: CGFloat { compact || selected == nil ? 392 : 743 }
     private var timer: Timer?
+    private var antigravityResetTimer: Timer?
+
+    private func scheduleAntigravityReset(_ payload: Payload) {
+        antigravityResetTimer?.invalidate()
+        guard let reset = payload.nextAntigravityReset(after: .now) else { return }
+        let timer = Timer(fire: reset.addingTimeInterval(2), interval: 0, repeats: false) { [weak self] _ in
+            Task { @MainActor in
+                guard let self, self.automatic else { return }
+                self.refresh(.antigravity)
+            }
+        }
+        antigravityResetTimer = timer
+        RunLoop.main.add(timer, forMode: .common)
+    }
+
     private var sessionObservers: [NSObjectProtocol] = []
     private var recoveryTask: Task<Void, Never>?
     var onSelection: (() -> Void)?
@@ -268,9 +283,12 @@ enum UsageReader {
                     if let failure = payload.error {
                         // Keep last good values, but make stale state unmistakable.
                         states[provider]?.error = provider == .claude ? UsageFailure.classify(failure.message ?? "").userMessage : "사용량을 읽지 못했습니다. 앱 로그인과 네트워크를 확인하세요."
+                    } else if payload.offlineAntigravity {
+                        states[provider]?.error = "한도 조회 실패 · agy 로그인과 네트워크를 확인하세요."
                     } else if payload.usage == nil {
                         states[provider]?.error = "사용량 응답이 없습니다."
                     } else {
+                        if provider == .antigravity { scheduleAntigravityReset(payload) }
                         states[provider]?.payload = payload
                         states[provider]?.error = nil
                     }

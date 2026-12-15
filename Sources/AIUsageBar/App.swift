@@ -10,7 +10,7 @@ import SwiftUI
             for provider in selectedProvider.map({ [$0] }) ?? Provider.usageProviders {
                 do {
                     let payload = try UsageReader.fetch(provider)
-                    guard payload.error == nil, payload.usage != nil else { throw ReaderError.failed }
+                    guard payload.error == nil, payload.usage != nil, !payload.offlineAntigravity else { throw ReaderError.failed }
                     let lanes = payload.lanes(for: provider)
                     print("\(provider.rawValue): " + lanes.map { "\($0.title)=\($0.percent.map { String(format: "%.0f%%", $0) } ?? "unknown")" }.joined(separator: ", "))
                 } catch { failed = true; print("\(provider.rawValue): failed (\((error as? ReaderError).map { String(describing: $0) } ?? String(describing: type(of: error))))") }
